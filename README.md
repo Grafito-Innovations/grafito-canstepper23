@@ -193,10 +193,7 @@ Wire format: [docs/protocol.md](https://github.com/Grafito-Innovations/grafito-c
 
 - Encoder reads in hold, closed loop and open loop at 1200 rpm, and with the driver off: no
   read lost (firmware 1.0: 1.5–2.1 % lost in closed loop, with `ENCODER` faults).
-- Closed-loop endurance at 50 % current: 46 min of 20-turn moves at 1200 rpm (1105 moves, all
-  within 0.076°) and 5 min of 200-turn moves at 3000 rpm (42 moves, all within 0.053°), no fault
-  and no driver over-temperature warning.
-- Board test: every check passed (CAN tested separately).
+- Board test on two boards: every check passed, including CAN between them.
 
 Full results: https://docs.grafito.in/docs/nema23/bring-up
 

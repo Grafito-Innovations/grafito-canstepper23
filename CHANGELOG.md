@@ -10,8 +10,8 @@ For CANStepper NEMA 23 firmware 1.1 (GCSP v1, unchanged). The API is the same as
 
 - **Firmware 1.1** fixes the encoder reading at one shaft angle per turn: firmware 1.0 took the
   encoder's zero reading for a missing encoder, so a closed-loop axis holding there could fault
-  `ENCODER`. Tested on hardware: no encoder read lost in hold, closed loop or open loop; 46 min of
-  closed-loop moves at 1200 rpm and 5 min at 3000 rpm without a fault. Boards on firmware 1.0
+  `ENCODER`. Tested on hardware: no encoder read lost in hold, closed loop or open loop, on two
+  boards. Boards on firmware 1.0
   work with this release; update them if they run closed loop.
 - **Simulator** reports firmware 1.1.
 - **Docs** updated for firmware 1.1, with a troubleshooting entry for the 1.0 encoder fault.
