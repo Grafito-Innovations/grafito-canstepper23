@@ -48,7 +48,7 @@ port by changing the import. It is self-contained and does not depend on `grafit
 ## Install & first spin
 
 ```bash
-pip install grafito-canstepper23
+pip install grafito-canstepper23        # update an existing install: pip install -U grafito-canstepper23
 ```
 
 ```python

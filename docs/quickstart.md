@@ -31,6 +31,8 @@ Check it:
 python -c "import canstepper23; print(canstepper23.__version__)"
 ```
 
+Already installed? Update to the latest release with `pip install -U grafito-canstepper23`.
+
 ## 3. Find the port
 
 Power the board first, then connect USB-C. It appears as a USB serial port; no driver is needed.
