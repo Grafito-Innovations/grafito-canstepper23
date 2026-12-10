@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "grafito-canstepper23"
-version = "0.2.0"
+version = "0.2.1"
 description = "Host library for Grafito CANStepper NEMA 23 boards (GCSP v1): closed-loop TMC5160 + MT6701, multi-node CAN, homing, STEP/DIR setup"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -3,8 +3,9 @@
 From unboxing to a first move, then the usual problems. The library is `grafito-canstepper23`;
 you import it as `canstepper23`.
 
-> **Requires NEMA 23 GCSP firmware 1.0**, which boards ship with. `bus.discover()` shows the
-> version (`{1: '1.0'}`).
+> **For NEMA 23 GCSP firmware 1.1**, which boards ship with. `bus.discover()` shows the
+> version (`{1: '1.1'}`). Boards on 1.0 work too; update them if they run closed loop (see
+> troubleshooting).
 
 ## 1. Before you start
 
@@ -46,7 +47,7 @@ Power the board first, then connect USB-C. It appears as a USB serial port; no d
 from canstepper23 import CANStepperBus
 
 with CANStepperBus.serial("COM5") as bus:          # your port
-    print(bus.discover())                          # {1: '1.0'}; also checks it's a NEMA 23 board
+    print(bus.discover())                          # {1: '1.1'}; also checks it's a NEMA 23 board
     node = bus.node(1)
     node.set_run_current(30).set_max_speed(360).set_acceleration(1440)
     node.enable()                                  # boards boot disabled (ENABLE_ON_BOOT 0)
@@ -102,15 +103,16 @@ max_speed)`, or remove it with `node.set_speed_limits()`.
 | `BoardMismatch` | The node isn't a NEMA 23 board (or its firmware doesn't report `BOARD_TYPE`). NEMA 17 boards use `grafito-canstepper` |
 | `NotSupported` on a move | The driver is disabled: call `node.enable()` first (boards boot disabled unless `ENABLE_ON_BOOT` is 1). Or the SDMODE switch is on (Mode A, STEP/DIR): the board takes its steps from CN5 and refuses moves over USB or CAN; `node.get_status().stepdir_mode` is True. Turn the switch off (Mode B) with the supply off |
 | `EStopActive` on a move | The node is e-stopped: `node.enable()` clears the latch |
-| `ParamRejected` | The firmware refused the value: out of range (run current goes up to 65 %; `MICROSTEPS` is 256 and `STEALTHCHOP` 0 on firmware 1.0) |
+| `ParamRejected` | The firmware refused the value: out of range (run current goes up to 65 %; `MICROSTEPS` is 256 and `STEALTHCHOP` 0) |
 | `LimitViolation` | The host's speed limit (18000 deg/s by default) refused the speed. Nothing was sent |
+| `NodeFault` with fault `ENCODER` in closed loop, board on firmware 1.0 | Firmware 1.0 can lose the encoder when the shaft holds at its zero angle. Update the board to firmware 1.1 |
 | `NodeFault` during a move | The board reported a fault (the exception's `fault_code`). Check `node.get_status()` and `node.get_driver_status()`: shorts or open load point at the motor cable |
 | The motor hums but doesn't turn | Run current too low for the load, or acceleration too high. Raise the current a little, lower the acceleration |
 | A move ends a few degrees off | The encoder calibration table (LUT) is off or missing. Check `node.get_lut_status()`; to measure it again (shaft free, about 50 s), run `node.calibrate_encoder_lut()` then `node.save_config()` |
 
 ## Next
 
-- [README](../README.md): test results, firmware 1.0 details, differences from the NEMA 17
+- [README](../README.md): test results, firmware details, differences from the NEMA 17
   library.
 - [protocol.md](protocol.md): the GCSP v1 wire format, for writing your own host.
 - Board documentation: https://docs.grafito.in/docs/nema23

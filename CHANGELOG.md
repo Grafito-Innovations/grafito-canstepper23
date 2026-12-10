@@ -4,6 +4,18 @@ All notable changes to `grafito-canstepper23` are recorded here.
 For the differences from the NEMA 17 library, see the
 [README](README.md#differences-from-canstepper).
 
+## 0.2.1 — 2026-12-10
+
+For CANStepper NEMA 23 firmware 1.1 (GCSP v1, unchanged). The API is the same as 0.2.0.
+
+- **Firmware 1.1** fixes the encoder reading at one shaft angle per turn: firmware 1.0 took the
+  encoder's zero reading for a missing encoder, so a closed-loop axis holding there could fault
+  `ENCODER`. Tested on hardware: no encoder read lost in hold, closed loop or open loop; 46 min of
+  closed-loop moves at 1200 rpm and 5 min at 3000 rpm without a fault. Boards on firmware 1.0
+  work with this release; update them if they run closed loop.
+- **Simulator** reports firmware 1.1.
+- **Docs** updated for firmware 1.1, with a troubleshooting entry for the 1.0 encoder fault.
+
 ## 0.2.0 — 2026-12-08
 
 First release, for CANStepper NEMA 23 firmware 1.0 (GCSP v1). Tested on hardware: 73 checks

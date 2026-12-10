@@ -22,7 +22,7 @@ from canstepper23.protocol import Cmd, RESERVED_PARAM_IDS
 def test_discover_finds_all_nodes(bus):
     found = bus.discover(timeout=0.1)
     assert sorted(found) == [1, 2, 3]
-    assert all(v == "1.0" for v in found.values())
+    assert all(v == "1.1" for v in found.values())
 
 
 def test_discover_board_mismatch_unknown_hints_verify_board(bus, net):
@@ -46,7 +46,7 @@ def test_ping_and_status(bus):
     status = bus.node(1).ping()
     assert status.enabled
     assert not status.estopped
-    assert status.firmware == "1.0"
+    assert status.firmware == "1.1"
     assert status.protocol_version == 1
     # STATUS byte 7 is always decoded on NEMA 23
     assert status.home_raw_high is True and status.limit_b_raw_high is True

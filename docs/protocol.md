@@ -45,7 +45,7 @@ debug output; ignore them. Examples for node 1:
 | `49 0 041E000000` | SET_PARAM 4 (RUN_CURRENT) = 30 |
 | `61 1 ` | RTR: send POSITION now |
 | `67 0 04001E000000` | Reply: PARAM 4, status OK, value 30 |
-| `60 0 4100000100010103` | Reply: STATUS: enabled, encoder OK, IDLE, no fault, fw 1.0, protocol 1, node 1, both limit inputs high (idle) |
+| `60 0 4100000101010103` | Reply: STATUS: enabled, encoder OK, IDLE, no fault, fw 1.1, protocol 1, node 1, both limit inputs high (idle) |
 
 The board on USB-C answers for itself and bridges frames to and from the other nodes on its CAN
 bus.
@@ -150,7 +150,7 @@ Open load is only reliable while the motor turns slowly.
 
 ## Parameters
 
-Value format: `I` = u32, `i` = i32, `f` = f32. Ranges are the library's limits. Firmware 1.0 is
+Value format: `I` = u32, `i` = i32, `f` = f32. Ranges are the library's limits. The firmware is
 stricter on three: `RUN_CURRENT` up to 65 %, `MICROSTEPS` 256 only and `STEALTHCHOP` 0 only; it
 answers other values with an error and keeps the old value (`ParamRejected` in the library).
 

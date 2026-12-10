@@ -81,8 +81,8 @@ from .protocol import (
 from .tmc5160 import percent_to_irun
 from .transport.base import Transport
 
-SIM_FW_MAJOR = 1  # NEMA 23 GCSP firmware 1.0 (F2)
-SIM_FW_MINOR = 0
+SIM_FW_MAJOR = 1  # NEMA 23 GCSP firmware 1.1 (1.0 + H12 encoder angle-0 fix; F2)
+SIM_FW_MINOR = 1
 SIM_PROTO = 1
 
 #: Table parameters the phase-1 firmware does not implement yet (answers UNKNOWN).

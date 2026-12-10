@@ -10,9 +10,10 @@ from canstepper23.sim import SimNetwork
 from canstepper23.telemetry import NodeStatus
 
 
-def test_simulator_reports_firmware_1_0():
+def test_simulator_reports_firmware_1_1():
+    # 1.1 = the 1.0 feature set + the H12 encoder angle-0 fix; the protocol is unchanged.
     bus = CANStepperBus(SimNetwork([1]))
-    assert bus.discover() == {1: "1.0"}
+    assert bus.discover() == {1: "1.1"}
 
 
 def test_stepdir_reported_and_moves_refused_on_host():

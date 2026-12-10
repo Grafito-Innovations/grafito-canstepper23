@@ -55,7 +55,7 @@ pip install grafito-canstepper23
 from canstepper23 import CANStepperBus
 
 with CANStepperBus.serial("/dev/ttyACM0") as bus:      # COM5 etc. on Windows
-    print(bus.discover())                               # {1: '1.0'}; checks it's a NEMA 23 board
+    print(bus.discover())                               # {1: '1.1'}; checks it's a NEMA 23 board
     node = bus.node(1)
     node.set_run_current(50).enable()
     node.move_to(360.0, blocking=True)
@@ -64,7 +64,7 @@ with CANStepperBus.serial("/dev/ttyACM0") as bus:      # COM5 etc. on Windows
 
 NEMA 23 boards never share a bus with NEMA 17 boards.
 
-**Version 0.2.0, for NEMA 23 firmware 1.0.** Guides in the repo:
+**Version 0.2.1, for NEMA 23 firmware 1.1** (firmware 1.0 boards work too). Guides in the repo:
 [docs/](https://github.com/Grafito-Innovations/grafito-canstepper23/tree/main/docs) ·
 changes: [CHANGELOG.md](https://github.com/Grafito-Innovations/grafito-canstepper23/blob/main/CHANGELOG.md)
 
@@ -80,7 +80,8 @@ Python 3.9 or newer. Check the installed version with `canstepper23.__version__`
 
 ## Quick start
 
-> **Requires NEMA 23 firmware 1.0**, which boards ship with.
+> **For NEMA 23 firmware 1.1**, which boards ship with (1.0 works too; update it for the
+> encoder fix below).
 
 1. **The board comes mounted on the motor.** Grafito fits the encoder magnet and the board before
    shipping. Don't remove the board from the motor: the encoder's alignment to the shaft magnet would
@@ -97,7 +98,7 @@ Python 3.9 or newer. Check the installed version with `canstepper23.__version__`
    from canstepper23 import CANStepperBus
 
    with CANStepperBus.serial("COM5") as bus:          # your port
-       print(bus.discover())                          # {1: '1.0'}
+       print(bus.discover())                          # {1: '1.1'}
        node = bus.node(1)
        node.set_run_current(50).set_max_speed(360).set_acceleration(1440)
        node.enable()                                  # boards always boot disabled
@@ -154,7 +155,7 @@ More: [docs/quickstart.md](https://github.com/Grafito-Innovations/grafito-canste
 
 | Transport | How | Status |
 |---|---|---|
-| `SerialBridgeTransport` (`CANStepperBus.serial(port)`) | The board speaks the GCSP text-line format over its USB-C port and bridges to the CAN bus | Tested on hardware with firmware 1.0, including a second board reached over CAN |
+| `SerialBridgeTransport` (`CANStepperBus.serial(port)`) | The board speaks the GCSP text-line format over its USB-C port and bridges to the CAN bus | Tested on hardware with firmware 1.0 and 1.1, including a second board reached over CAN |
 | `PythonCanTransport` | Any USB-CAN adapter supported by python-can | Needs the `[can]` extra |
 
 ```python
@@ -187,6 +188,15 @@ Wire format: [docs/protocol.md](https://github.com/Grafito-Innovations/grafito-c
   the pulse count; `ENABLE_ON_BOOT = 1` turns the driver on at power-on, and it stays on with USB
   unplugged.
 - Full board test before shipping: 73 checks passed, 0 failed.
+
+**Firmware 1.1 on hardware** (same setup): firmware 1.0 plus the encoder fix below.
+
+- Encoder reads in hold, closed loop and open loop at 1200 rpm, and with the driver off: no
+  read lost (firmware 1.0: 1.5–2.1 % lost in closed loop, with `ENCODER` faults).
+- Closed-loop endurance at 50 % current: 46 min of 20-turn moves at 1200 rpm (1105 moves, all
+  within 0.076°) and 5 min of 200-turn moves at 3000 rpm (42 moves, all within 0.053°), no fault
+  and no driver over-temperature warning.
+- Board test: every check passed (CAN tested separately).
 
 Full results: https://docs.grafito.in/docs/nema23/bring-up
 
@@ -232,10 +242,14 @@ node.home(method="set_zero")                                     # here is 0
 - **Stopping distance:** a limit stop uses the TMC5160's fastest ramp, which still needs about
   0.6 s from 3000 rpm (about 15 turns). Approach limits slowly.
 
-## Firmware 1.0 details
+## Firmware details
 
-The library and simulator match **firmware 1.0**:
+The library and simulator match **firmware 1.1**:
 
+- **Firmware 1.1 encoder fix.** At one shaft angle per turn the encoder reads exactly 0;
+  firmware 1.0 took that reading for a missing encoder, so a closed-loop axis holding at that
+  angle could fault `ENCODER` after 100 ms. Firmware 1.1 reads it as angle 0. Update boards on
+  1.0 that run closed loop ([flashing](https://docs.grafito.in/docs/nema23/flashing)).
 - **Encoder LUT and closed loop.** The API is the NEMA 17
   one: `calibrate_encoder_lut()` (one revolution each way, about 45 s, shaft free),
   `set_lut_enabled()`, `clear_encoder_lut()`, `get_lut_status()`; `set_closed_loop()`,
@@ -264,7 +278,7 @@ The library and simulator match **firmware 1.0**:
   with no arguments to remove the cap. A `min_speed` you set applies to `MAX_SPEED` too. The
   host can't see a `MAX_SPEED` already saved in the board's flash; read it with
   `get_param(Param.MAX_SPEED)` if unsure.
-- **Chopper and microsteps:** SpreadCycle (`STEALTHCHOP = 0`) at 256 microsteps; firmware 1.0
+- **Chopper and microsteps:** SpreadCycle (`STEALTHCHOP = 0`) at 256 microsteps; the firmware
   answers other values with `ParamRejected`. `ENABLE_ON_BOOT` defaults to 0 (boots disabled).
 - **Moves on a disabled or e-stopped node** raise `NotSupported` / `EStopActive` on the
   host instead of timing out.
@@ -282,7 +296,7 @@ The library and simulator match **firmware 1.0**:
 | `discover()` | PING only | Also checks `BOARD_TYPE == 23` (`verify_board=False` to skip) |
 | Motion guard | Refuses only when the cache says e-stopped | Also refuses when the driver is disabled. Re-reads STATUS before refusing |
 | STATUS byte 7 | ESP32 IO8 diagnostics, fw ≥ 1.5 only | Always decoded: PB4 / PB5 raw, endstop enabled, polarity |
-| DRIVER telemetry | TMC2209 | Same layout; TMC5160 meaning (see firmware 1.0 details); new `stallguard_flag` |
+| DRIVER telemetry | TMC2209 | Same layout; TMC5160 meaning (see firmware details); new `stallguard_flag` |
 | Speed policy | `SpeedLimits` empty by default; checked in `run()` only | Each node starts with `max_speed = 18000` deg/s (3000 rpm, encoder-verified); checked in `run()` and for `MAX_SPEED` |
 | Current helpers | `tmc2209` module (100 mΩ + 20 mΩ). `commanded_rms_amps` / `full_scale_rms_amps` take `vfsense_v`, `r_internal_ohm` | `tmc5160` module (75 mΩ), plus VMAX/AMAX unit conversions. Same function names, but they take `vfs_v`, `globalscaler`. Code passing `vfsense_v=` / `r_internal_ohm=` needs updating |
 
